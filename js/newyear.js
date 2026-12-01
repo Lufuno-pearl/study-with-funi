@@ -23,7 +23,8 @@
   function render() {
     const box = $("yearBox"); if (!box || !F.me) return;
     const Y = F.activeYear(), month = +F.todayISO().slice(5, 7), snooze = read("funi.nyLater", "");
-    const due = (S.modules || []).length && (calYear() > Y || (month >= 11 && !F.upcoming().length));
+    // the year you're in is over (on break, the warm-up card offers this instead)
+    const due = (S.modules || []).length && (calYear() > Y || (calYear() === Y && month >= 11 && !F.upcoming().length)) && !(F.onBreak && F.onBreak());
     $("yrPill").textContent = Y + " ▾"; $("yrPill").hidden = !F.hasYears && !(S.oldModules || []).length;
     if (due && (!snooze || snooze < F.todayISO())) {
       box.innerHTML = '<div class="card ny-card"><span class="ny-box" aria-hidden="true">📦</span><span class="grow"><b>' + Y + " is done 🎓</b><span>Your " + Y + " exams are written. Pack " + Y + " into history and start " + (Y + 1) + ' fresh. Nothing gets deleted.</span>' +

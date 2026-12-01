@@ -14,13 +14,13 @@
      ===================================================================== */
   const KINDS = [
     [/\b(?:final\s+)?exam(?:ination)?s?\b/i, "Exam", "Exam"],
-    [/\btut(?:orial)?s?[\s-]*tests?\b/i, "Tutorial test", "Tut test"],
-    [/\b(?:class|semester|sem|term|mid-?term|main|block)?\s*tests?\b/i, "Test", "Test"],
+    [/\btut(?:orial)?s?[\s-]*tests?(?=\b|\d)/i, "Tutorial test", "Tut test"],
+    [/\b(?:class|semester|sem|term|mid-?term|main|block)?\s*tests?(?=\b|\d)/i, "Test", "Test"],
     [/\bquiz(?:zes)?\b/i, "Quiz", "Quiz"],
-    [/\b(?:assignments?|homeworks?|hw)\b/i, "Assignment", "Assignment"],
-    [/\b(?:labs?|practicals?|pracs?)\b/i, "Lab / practical", "Lab"],
+    [/\b(?:assignments?|homeworks?|hw)(?=\b|\d)/i, "Assignment", "Assignment"],
+    [/\b(?:labs?|practicals?|pracs?)(?=\b|\d)/i, "Lab / practical", "Lab"],
     [/\b(?:projects?|presentations?|orals?)\b/i, "Project", "Project"],
-    [/\btut(?:orial)?s?\b/i, "Tutorial", "Tut"]
+    [/\btut(?:orial)?s?(?=\b|\d)/i, "Tutorial", "Tut"]
   ];
   const num = (s) => parseFloat(String(s).replace(",", "."));
   const r1 = (n) => Math.round(n * 10) / 10;
@@ -54,6 +54,8 @@
     const outlineDoc = /weight|contribut|assessment\s+(?:breakdown|structure|plan|criteria)|of (?:the )?final|course outline|final mark is made|mark composition/i.test(raw);
     const fracCount = (raw.match(/\d\s*(?:\/|out of)\s*\d/gi) || []).length;
     const marksDoc = !outlineDoc && (fracCount >= 2 || /\b(?:grade|your mark|results?|score|percentage)\b/i.test(raw));
+    // a table with "Test 1  10%  34/50" rows: there the % column is the weight, so a lone % is a weight too
+    const mixedDoc = lines.some((l) => /\d\s*%/.test(l) && /\d\s*(?:\/|out of)\s*\d/i.test(l));
     const rows = [], rules = {};
     lines.forEach((line) => {
       const pcts = [...line.matchAll(/(\d{1,3}(?:[.,]\d+)?)\s*%/g)].map((m) => num(m[1])).filter((v) => v >= 0 && v <= 100);
@@ -80,7 +82,7 @@
       } else if (pcts.length === 1) {
         if (weightWord) row.weight = pcts[0];
         else if (markWord) row.mark = pcts[0];
-        else if (outlineDoc || !marksDoc) row.weight = pcts[0]; else row.mark = pcts[0];
+        else if (outlineDoc || mixedDoc || !marksDoc) row.weight = pcts[0]; else row.mark = pcts[0];
       }
       // sets: "best 4 of 10", "10 tutorials", "tuts x 8"
       const best = line.match(/best\s+(\d{1,2})\s*(?:of|out of|from)?\s*(?:the\s*)?(\d{1,2})?/i);

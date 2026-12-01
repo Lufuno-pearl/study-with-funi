@@ -1722,7 +1722,7 @@ body.drag-files .mod-tile { outline: 2px dashed var(--line); outline-offset: 2px
 .mr-grid input, .mr-grid select { min-width: 0; width: 100%; }
 
 /* ---------- School years ---------- */
-.yr-pill { border: 1px solid var(--line); background: var(--accent-soft); color: var(--accent-soft-ink); font-weight: 800; font-size: 13px; border-radius: 999px; padding: 6px 12px; cursor: pointer; white-space: nowrap; flex-shrink: 0; min-height: 36px; }
+.yr-pill { margin-top: 6px; border: 1px solid var(--line); background: var(--accent-soft); color: var(--accent-soft-ink); font-weight: 800; font-size: 13px; border-radius: 999px; padding: 6px 12px; cursor: pointer; white-space: nowrap; flex-shrink: 0; min-height: 36px; }
 .ny-card { display: flex; gap: 12px; align-items: flex-start; background: #F1DFBF; color: #5A3E0E; border: 0; }
 .ny-card .grow { display: grid; gap: 4px; }
 .ny-card .grow > span { font-size: 14px; font-weight: 700; }
