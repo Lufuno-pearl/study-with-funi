@@ -1502,6 +1502,28 @@
   <div class="btns"><button type="button" class="btn ghost" id="mbDelete" hidden>Delete</button><button type="button" class="btn ghost" data-close="mbSheet">Cancel</button><button type="submit" class="btn primary" id="mbSave">Add</button></div>
 </form></dialog>
 
+<dialog id="mrSheet" aria-labelledby="mrTitle"><div class="sheet">
+  <div class="sheet-grip"></div>
+  <h2 id="mrTitle">Fill in my marks book</h2>
+  <div id="mrStart" class="stack">
+    <p class="hint">Give Funi your course outline or your marks: a photo, a screenshot (e.g. from Ulwazi), a PDF or a Word file. Funi finds the tests, tuts and exam with their weights and marks. It reads it on your phone, nothing is uploaded.</p>
+    <label class="btn primary block mr-pick" for="mrFile">📷 Choose a photo or file</label>
+    <input id="mrFile" type="file" accept="image/*,.pdf,.docx,.txt,.csv,application/pdf" class="sr-only">
+    <p class="status-line" id="mrStatus" aria-live="polite"></p>
+    <details class="mr-pastebox"><summary>Or paste the text</summary>
+      <textarea id="mrPaste" rows="5" placeholder="e.g.&#10;Tutorials (best 4 of 10) 10%&#10;Test 1 15%&#10;Exam 60%"></textarea>
+      <button type="button" class="btn ghost block" id="mrPasteGo">Read this text</button>
+    </details>
+  </div>
+  <div id="mrReview" class="stack" hidden>
+    <p class="hint" id="mrFound"></p>
+    <div id="mrList" class="stack"></div>
+    <button type="button" class="link" id="mrAgain">Try another photo or file</button>
+  </div>
+  <p class="form-error" id="mrError" hidden></p>
+  <div class="btns"><button type="button" class="btn ghost" data-close="mrSheet">Cancel</button><button type="button" class="btn primary" id="mrSave" hidden>Save</button></div>
+</div></dialog>
+
 <dialog id="brkSheet" aria-labelledby="brkTitle"><form class="sheet" id="brkForm" novalidate>
   <div class="sheet-grip"></div>
   <h2 id="brkTitle">Turn on Break mode</h2>
@@ -1615,6 +1637,7 @@
 <script src="/js/cards.js"></script>
 <script src="/js/dash.js"></script>
 <script src="/js/marksbook.js"></script>
+<script src="/js/marksread.js"></script>
 <script src="/js/privacy.js"></script>
 <script src="/js/report.js"></script>
 <script src="/js/welcome.js"></script>

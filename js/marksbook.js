@@ -66,7 +66,7 @@
     const target = +mod.target || 50, r = calc(items, target), sub = mod.subminimum != null ? +mod.subminimum : null, dp = mod.dp_min != null ? +mod.dp_min : null;
     if (!items.length) {
       $("mbBox").innerHTML = '<div class="card stack mb-empty"><b>Put in everything that counts for ' + esc(mod.code) + '</b><span class="hint">Tests, tuts, assignments and the exam, with how much each is worth. Your course outline has the numbers. Funi then works out your average and what you need, by itself.</span>' +
-        '<button type="button" class="btn primary" data-mb-template>Start with a typical module</button><button type="button" class="btn ghost" data-mb-add>Add one thing</button>' +
+        '<button type="button" class="btn primary" data-mb-read>📷 Fill it in from a photo or file</button><span class="hint">A photo or screenshot of your course outline or marks page, a PDF or a Word file. Funi reads it and you check.</span><button type="button" class="btn ghost" data-mb-template>Start with a typical module</button><button type="button" class="btn ghost" data-mb-add>Add one thing</button>' +
         '<span class="hint">Typical: tuts (best 4 of 10) 10%, two tests 15% each, exam 60%. You can change everything after.</span></div>';
       return;
     }
@@ -83,7 +83,8 @@
       '<div class="mb-target"><span class="lbl">Final mark I want</span><div class="chips">' + [50, 60, 65, 70, 75].map((t) => '<button type="button" class="chip' + (t === target ? " on" : "") + '" data-mb-target="' + t + '" aria-pressed="' + (t === target) + '">' + t + "%</button>").join("") + "</div></div>" +
       '<span class="mb-need ' + needCls + '">' + needTxt + "</span>" + subTxt + dpTxt + wTxt + "</div>" +
       '<div class="card mb-list">' + r.top.map((t) => rowHtml(t)).join("") + "</div>" +
-      '<div class="two"><button type="button" class="btn primary" data-mb-add>Add a test, tut or exam</button><button type="button" class="btn ghost" data-mb-rules>DP and subminimum</button></div>';
+      '<div class="two"><button type="button" class="btn primary" data-mb-add>Add a test, tut or exam</button><button type="button" class="btn ghost" data-mb-rules>DP and subminimum</button></div>' +
+      '<button type="button" class="btn ghost block" data-mb-read>📷 Fill in marks from a photo or file</button>';
   }
   function rowHtml(t) {
     const x = t.x, kids = items.filter((k) => k.group_id === x.id);
@@ -117,6 +118,7 @@
     if (t) { F.saveModule(mod, { target: +t.dataset.mbTarget }); render(); remember(); return; }
     if (e.target.closest("[data-mb-add]")) return openSheet(null);
     const ed = e.target.closest("[data-mb-edit]"); if (ed) return openSheet(items.find((x) => x.id === ed.dataset.mbEdit));
+    if (e.target.closest("[data-mb-read]")) return F.openMarksRead && F.openMarksRead();
     if (e.target.closest("[data-mb-template]")) return template();
     if (e.target.closest("[data-mb-rules]")) return rules();
   });
@@ -125,11 +127,20 @@
     if (error) { F.toast("Couldn't save: " + error.message, { long: true }); return null; }
     return data || [];
   }
-  async function addSet(name, count, best, weight, pos) {
-    const g = await insert([{ name, kind: "Tutorial", weight, is_group: true, best_n: best, position: pos }]); if (!g) return;
-    const kids = await insert(Array.from({ length: count }, (_, i) => ({ name: name.replace(/s$/i, "") + " " + (i + 1), kind: "Tutorial", group_id: g[0].id, position: i })));
+  async function addSet(name, count, best, weight, pos, kind) {
+    kind = kind || "Tutorial";
+    const g = await insert([{ name, kind, weight, is_group: true, best_n: best, position: pos }]); if (!g) return null;
+    const kids = await insert(Array.from({ length: count }, (_, i) => ({ name: name.replace(/(?:zes|s)$/i, "") + " " + (i + 1), kind, group_id: g[0].id, position: i })));
     items.push(...g, ...(kids || []));
+    return g[0];
   }
+  // for "Fill in from a photo or file" (marksread.js)
+  F.mbApi = {
+    mod: () => mod, items: () => items, addSet,
+    insert: async (rows) => { const d = await insert(rows); if (!d) throw new Error("not saved"); items.push(...d); return d; },
+    update: async (it, patch) => { const { error } = await F.sb.from("grade_items").update(patch).eq("id", it.id); if (error) throw error; Object.assign(it, patch); },
+    done: () => { render(); remember(); }
+  };
   async function template() {
     await addSet("Tuts", 10, 4, 10, 0);
     const rest = await insert([{ name: "Test 1", kind: "Test", weight: 15, position: 1 }, { name: "Test 2", kind: "Test", weight: 15, position: 2 }, { name: "Exam", kind: "Exam", weight: 60, position: 3 }]);

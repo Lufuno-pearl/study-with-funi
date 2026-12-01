@@ -1707,3 +1707,16 @@ body.drag-files .mod-tile { outline: 2px dashed var(--line); outline-offset: 2px
 .rc-dots i { width: 8px; height: 8px; border-radius: 50%; background: var(--line); }
 .rc-dots i.on { background: var(--accent); }
 @media (max-width: 380px) { .brk-row { grid-template-columns: minmax(0, 1fr); } }
+
+/* ---------- Marks book: fill in from a photo or file ---------- */
+.mr-pick { cursor: pointer; text-align: center; }
+#mrStart.busy .mr-pick { opacity: .6; pointer-events: none; }
+.mr-pastebox summary { cursor: pointer; font-weight: 800; color: var(--accent); padding: 6px 0; }
+.mr-pastebox textarea { width: 100%; margin: 6px 0; }
+.mr-row { border: 1px solid var(--line); border-radius: var(--r-md); padding: 10px 12px; display: grid; gap: 8px; background: var(--card); }
+.mr-row.upd { border-color: var(--accent); }
+.mr-top { display: flex; align-items: center; gap: 8px; font-size: 15px; }
+.mr-top input { width: 20px; height: 20px; accent-color: var(--accent); }
+.mr-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 8px; }
+.mr-grid label { display: grid; gap: 3px; font-size: 12px; font-weight: 800; color: var(--muted); }
+.mr-grid input, .mr-grid select { min-width: 0; width: 100%; }
