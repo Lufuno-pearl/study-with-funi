@@ -1660,3 +1660,50 @@ body.drag-files .mod-tile { outline: 2px dashed var(--line); outline-offset: 2px
 /* live countdown clocks */
 .tick { font-variant-numeric: tabular-nums; white-space: nowrap; }
 .next-card .grow > .next-clock { display: table; color: var(--on-hero); margin-top: 6px; padding: 4px 10px; border-radius: 10px; background: rgba(255,255,255,0.18); font-family: var(--display); font-size: 18px; font-weight: 800; letter-spacing: .5px; align-self: flex-start; }
+
+/* ---------- Break mode ---------- */
+.brk-box { display: grid; gap: 12px; margin-bottom: 14px; }
+.brk-hero { position: relative; overflow: hidden; border-radius: 26px; padding: 18px 16px 20px; display: grid; gap: 2px; justify-items: start; color: #0F3A40; background: linear-gradient(180deg, #6CCFDB 0%, #36B6C3 62%, #F3D79A 62%, #EFC97C 100%); min-height: 190px; }
+.brk-art { position: absolute; right: -8px; bottom: -6px; width: 170px; height: 128px; }
+.brk-eb { font-weight: 800; font-size: 13px; opacity: .85; }
+.brk-h { font-family: var(--display); font-weight: 600; font-size: 23px; line-height: 1.15; max-width: 62%; }
+.brk-hero > span:not(.brk-clock):not(.brk-eb) { font-weight: 700; font-size: 14px; max-width: 60%; position: relative; }
+.brk-clock { margin-top: 6px; font-family: var(--display); font-weight: 700; font-size: 26px; font-variant-numeric: tabular-nums; background: rgba(255,255,255,.42); padding: 4px 12px; border-radius: 12px; position: relative; white-space: nowrap; }
+.brk-set { margin-top: 8px; border: 0; border-radius: 12px; background: rgba(255,255,255,.75); color: #0F3A40; font-weight: 800; font-size: 13px; padding: 8px 12px; cursor: pointer; position: relative; min-height: 36px; }
+.brk-row { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 12px; }
+.brk-ice { display: flex; gap: 12px; align-items: center; background: linear-gradient(135deg, #E2F5FF, #C3E7FF); border: 0; color: #133A55; }
+.brk-ice .hint { color: #2E5A78; display: block; }
+.brk-num { font-family: var(--display); font-weight: 700; font-size: 30px; line-height: 1; }
+.brk-up { text-align: left; cursor: pointer; font: inherit; color: inherit; display: grid; gap: 2px; }
+.brk-goals h2 { margin: 0; }
+.brk-goal { display: flex; gap: 10px; align-items: center; padding: 6px 0; border-top: 1px solid var(--line); }
+.brk-goal:first-of-type { border-top: 0; }
+.brk-goal .done { text-decoration: line-through; color: var(--muted); }
+.brk-add { display: flex; gap: 8px; margin-top: 8px; }
+.brk-add input { flex: 1; min-width: 0; }
+.brk-btns { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 6px; }
+.brk-warm { border: 2px dashed var(--accent); background: var(--accent-soft); display: grid; gap: 4px; }
+.brk-recap, .brk-ask { display: flex; gap: 12px; align-items: center; text-align: left; cursor: pointer; font: inherit; color: inherit; }
+.brk-ask { cursor: default; align-items: flex-start; }
+.brk-recap .grow, .brk-ask .grow { display: grid; gap: 2px; }
+.brk-gift { font-size: 28px; }
+.brk-back { display: grid; gap: 4px; background: var(--mint); border: 0; }
+.hs-brk { display: grid; gap: 4px; margin-bottom: 10px; background: var(--butter); border: 0; }
+.hs-brk-row { display: flex; gap: 10px; align-items: center; padding: 4px 0; }
+.hs-brk-row .grow { display: grid; }
+.hs-brk-row .grow span { font-size: 13px; color: var(--muted); }
+.rc-card { border-radius: 24px; padding: 22px 20px; color: #fff; min-height: 300px; display: grid; align-content: space-between; gap: 10px; cursor: pointer; user-select: none; }
+.rc-top { font-weight: 800; font-size: 13px; opacity: .9; }
+.rc-k { font-weight: 800; font-size: 18px; }
+.rc-n { font-family: var(--display); font-weight: 700; font-size: clamp(40px, 13vw, 60px); line-height: 1; overflow-wrap: anywhere; }
+.rc-t { font-size: 16px; font-weight: 700; opacity: .95; }
+.rc-1 { background: linear-gradient(160deg, #7556DC, #B18CF5); }
+.rc-2 { background: linear-gradient(160deg, #2E9DA3, #7FD8C4); }
+.rc-3 { background: linear-gradient(160deg, #F08A5D, #F6C06A); }
+.rc-4 { background: linear-gradient(160deg, #4A90C9, #8EC5F0); }
+.rc-5 { background: linear-gradient(160deg, #E25C7E, #F5A3BD); }
+.rc-6 { background: linear-gradient(160deg, #3E9C6E, #9BD9A8); }
+.rc-dots { display: flex; gap: 6px; justify-content: center; margin: 10px 0 2px; }
+.rc-dots i { width: 8px; height: 8px; border-radius: 50%; background: var(--line); }
+.rc-dots i.on { background: var(--accent); }
+@media (max-width: 380px) { .brk-row { grid-template-columns: minmax(0, 1fr); } }

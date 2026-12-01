@@ -532,6 +532,7 @@
     const row = new Array(24).fill(false);
     if (+st.rest === date.getDay()) return row;
     if (F.isMyBirthdayOn && F.isMyBirthdayOn(date)) return row; // your birthday: a rest day
+    if (F.onBreakOn && F.onBreakOn(date)) return row; // school break: no study blocks
     freeSlots(date, st, isToday).forEach(([a, b]) => { for (let h = Math.ceil(a / 60); (h + 1) * 60 <= b; h++) row[h] = true; });
     // a test's own hours aren't for studying
     F.upcoming().filter((x) => x.due_date === F.isoOf(date)).forEach((x) => {
@@ -658,6 +659,13 @@
   $("blkStart").onclick = () => { if (!blkPick) return; const b = blkPick.b; $("blkSheet").close(); F.go("study"); $("sesModule").value = b.code; $("sesMinutes").value = Math.min(b.end - b.start, 50); };
   function renderPlan() {
     const st = planSettings(), base = new Date(); base.setHours(0, 0, 0, 0);
+    if (F.onBreakOn && F.onBreakOn(base)) {
+      const until = (S.profile || {}).break_until;
+      $("planSum").hidden = true; $("planFc").hidden = true; $("planDays").hidden = true; $("planBody").hidden = false;
+      $("planInfo").textContent = "Paused for the break 🏖️";
+      $("planBody").innerHTML = '<div class="empty"><b>Your timetable is resting too 🏖️</b><span>It starts again when school does' + (until ? " (" + esc(F.niceDate(until)) + ")" : "") + '. Want to study anyway? Start a session on the Study tab, or end your break in Profile.</span><button type="button" class="btn ghost small" data-brk-open>Break settings</button></div>';
+      return;
+    }
     let W = null; try { W = smartWeek(st); } catch (e) { W = null; }
     drawReady(W);
     const smart = !!(W && W.I.mods.length);

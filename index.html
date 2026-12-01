@@ -162,6 +162,7 @@
     <section class="bday-party" id="bdayParty" hidden aria-live="polite"></section>
     <div class="bday-friends" id="bdayFriends" hidden></div>
     <section class="card welcome" id="welcomeCard" hidden aria-labelledby="wcTitle"></section>
+    <section class="brk-box" id="breakBox" hidden aria-label="Break mode"></section>
     <div class="dash-grid">
       <div class="d-next" id="dashNext"></div>
       <div class="d-stats" id="dashStats"></div>
@@ -719,6 +720,7 @@
     </div>
     <div class="stack" id="hsBody" hidden>
       <button type="button" class="hs-people" id="hsPeople"><span class="hs-avas" id="hsAvas"></span><span class="grow" id="hsPeopleTxt"></span><span class="pill lav">+ Invite</span></button>
+      <div id="hsBreak" hidden></div>
       <div class="seg two-seg ptabs" role="tablist" id="hsSeg">
         <button type="button" role="tab" data-hseg="today" aria-selected="true">Today</button>
         <button type="button" role="tab" data-hseg="files" aria-selected="false">Files</button>
@@ -936,6 +938,11 @@
     <div class="card flat stack">
       <h2>Theme</h2>
       <div class="themes" id="themePicker"></div>
+    </div>
+    <div class="card flat stack" id="breakCard">
+      <h2>Break mode 🏖️</h2>
+      <p class="hint" style="margin:0" id="brkStatus">On school holiday? Freeze your streak and pause study reminders until school starts.</p>
+      <button type="button" class="btn ghost block" id="brkOpen">Turn on Break mode</button>
     </div>
     <div class="card flat stack" id="bdayCard">
       <h2>My birthday 🎂</h2>
@@ -1495,6 +1502,29 @@
   <div class="btns"><button type="button" class="btn ghost" id="mbDelete" hidden>Delete</button><button type="button" class="btn ghost" data-close="mbSheet">Cancel</button><button type="submit" class="btn primary" id="mbSave">Add</button></div>
 </form></dialog>
 
+<dialog id="brkSheet" aria-labelledby="brkTitle"><form class="sheet" id="brkForm" novalidate>
+  <div class="sheet-grip"></div>
+  <h2 id="brkTitle">Turn on Break mode</h2>
+  <p class="hint">School holiday? Rest without guilt. Your streak freezes, study reminders pause and your smart timetable waits for you.</p>
+  <label for="brkUntil">School starts again on</label>
+  <input id="brkUntil" type="date" required>
+  <label for="brkNote">What I'm up to (your partners and houses see this)</label>
+  <input id="brkNote" maxlength="80" placeholder="e.g. Home with family, learning Git">
+  <label class="toggle-row"><input type="checkbox" id="brkQuiet" checked> Pause study pings (partners studying, house quizzes, battles)</label>
+  <label class="toggle-row"><input type="checkbox" id="brkPublic" checked> Show "On break" to my partners and houses</label>
+  <label class="toggle-row"><input type="checkbox" id="brkWarm" checked> Warm-up weeks: gentle nudges 2 weeks before school</label>
+  <p class="hint">Messages, birthdays and your own reminders still come.</p>
+  <p class="form-error" id="brkError" hidden></p>
+  <div class="btns"><button type="button" class="btn ghost" id="brkEnd" hidden>End break</button><button type="button" class="btn ghost" data-close="brkSheet">Cancel</button><button type="submit" class="btn primary" id="brkSave">Start my break</button></div>
+</form></dialog>
+
+<dialog id="recapSheet" aria-labelledby="rcTitle"><div class="sheet">
+  <div class="sheet-grip"></div>
+  <h2 id="rcTitle">Your year with Funi</h2>
+  <div id="rcBody"></div>
+  <div class="btns" id="rcBtns" hidden><button type="button" class="btn ghost" id="rcPrev">Back</button><button type="button" class="btn ghost" data-close="recapSheet">Close</button><button type="button" class="btn primary" id="rcNext">Next</button></div>
+</div></dialog>
+
 <dialog id="privacySheet" aria-labelledby="pvTitle"><div class="sheet privacy">
   <div class="sheet-grip"></div>
   <h2 id="pvTitle">How Funi uses your data</h2>
@@ -1590,6 +1620,7 @@
 <script src="/js/welcome.js"></script>
 <script src="/js/sound.js"></script>
 <script src="/js/birthdays.js"></script>
+<script src="/js/breakmode.js"></script>
 <script src="/js/stats.js"></script>
 <script src="/js/boot.js"></script>
 </body>

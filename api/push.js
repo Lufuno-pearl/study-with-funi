@@ -87,7 +87,18 @@ module.exports = async (req, res) => {
       const when = t.remind_offset ? (t.remind_offset >= 1440 ? "Tomorrow" : "In " + (t.remind_offset >= 60 ? t.remind_offset / 60 + " hour" + (t.remind_offset >= 120 ? "s" : "") : t.remind_offset + " min")) : "Now";
       messages.push({ user: t.user_id, payload: { title: "Reminder: " + t.title, body: when + (t.due_time ? " · " + String(t.due_time).slice(0, 5) : "") + (t.module ? " · " + t.module : ""), url: "/#reminders", tag: "task-" + t.id } });
     });
-    notes.forEach((n) => {
+    // Break mode (funi-v21-setup.sql): people on school break don't get buzzed about studying
+    const STUDY_PINGS = ["studying", "room", "battle", "quiz", "deck"];
+    let resting = new Set();
+    const ask = [...new Set(notes.filter((n) => STUDY_PINGS.includes(n.kind)).map((n) => n.user_id))];
+    if (ask.length) {
+      try {
+        const today = new Date(now.getTime() + 2 * 3600e3).toISOString().slice(0, 10); // South Africa
+        const rows = await db("study_profiles?select=id,break_from,break_until,break_quiet&id=in.(" + ask.join(",") + ")&break_until=gt." + today);
+        resting = new Set(rows.filter((r) => r.break_quiet !== false && (!r.break_from || r.break_from <= today)).map((r) => r.id));
+      } catch (e) { resting = new Set(); } // funi-v21-setup.sql not run yet
+    }
+    notes.filter((n) => !(STUDY_PINGS.includes(n.kind) && resting.has(n.user_id))).forEach((n) => {
       const url = n.kind === "message" || n.kind === "help" ? "/#chat-" + n.actor_id : n.kind === "invite" ? "/#invites"
         : n.kind === "room" && n.ref_id ? "/#room-" + n.ref_id : n.kind === "battle" && n.ref_id ? "/#battle-" + n.ref_id
         : n.kind === "deck" && n.ref_id ? "/#deck-" + n.ref_id : n.kind === "share" && n.ref_id ? "/#share-" + n.ref_id : n.kind === "house" && n.ref_id ? "/#house-" + n.ref_id : n.kind === "quiz" && n.ref_id ? "/#quiz-" + n.ref_id : n.kind === "report" ? "/#reports" : n.kind === "birthday" && n.ref_id ? "/#birthday-" + n.ref_id : "/#partners";

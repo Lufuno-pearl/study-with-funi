@@ -354,7 +354,7 @@
     const owner = cur.owner_id === me();
     $("hsMemberList").innerHTML = members.slice().sort((a, b) => (a.role === "owner" ? -1 : 0) - (b.role === "owner" ? -1 : 0) || (a.status === "joined" ? -1 : 1) - (b.status === "joined" ? -1 : 1)).map((m) =>
       '<div class="pick-row"><span class="ava sm">' + F.avatar(profiles()[m.user_id] || { id: m.user_id }) + '</span><span class="grow"><b>' + esc(nameOf(m.user_id)) + "</b><span>" +
-      (m.role === "owner" ? "Made the house" : m.status === "invited" ? "Invited · waiting" : "In the house") + "</span></span>" +
+      (m.role === "owner" ? "Made the house" : m.status === "invited" ? "Invited · waiting" : "In the house") + (m.status === "joined" && F.breakLabel && F.breakLabel(m.user_id) ? " · 🏖️ " + esc(F.breakLabel(m.user_id)) : "") + "</span></span>" +
       ((owner && m.user_id !== me()) || (m.status === "invited" && m.invited_by === me()) ? '<button type="button" class="btn ghost small" data-hremove="' + esc(m.user_id) + '">' + (m.status === "invited" ? "Cancel" : "Remove") + "</button>" : "") + "</div>").join("");
     const inIds = new Set(members.map((m) => m.user_id));
     const partners = (S.partners || []).filter((p) => !inIds.has(p.id));

@@ -329,10 +329,20 @@
     return stats;
   }
   const iso = (d) => F.isoOf(d);
-  function streakOf(days) {
-    const set = new Set(days || []), d = new Date();
+  // wins: school breaks ({ from, until, frozen }). Days on break don't break a streak; reaching a break
+  // that kept a "frozen" streak adds it on (the days before the break may be too old to see here).
+  function streakOf(days, wins) {
+    const set = new Set(days || []), d = new Date(), W = (wins || []).filter((w) => w && w.until);
+    const winOf = (s) => W.find((w) => s >= (w.from || w.until) && s < w.until);
     if (!set.has(iso(d))) d.setDate(d.getDate() - 1);
-    let n = 0; while (set.has(iso(d))) { n++; d.setDate(d.getDate() - 1); }
+    let n = 0;
+    for (let i = 0; i < 800; i++) {
+      const s = iso(d), w = set.has(s) ? null : winOf(s);
+      if (set.has(s)) n++;
+      else if (w) { if (w.frozen != null) return n + w.frozen; }
+      else break;
+      d.setDate(d.getDate() - 1);
+    }
     return n;
   }
   const hm = (sec) => { const m = Math.round(sec / 60), h = Math.floor(m / 60); return h ? h + "h " + pad(m % 60) + "m" : m + " min"; };
@@ -374,10 +384,10 @@
       $("boardWeek").innerHTML = pod + rest + '<div class="nudge">' + esc(nudge) + "</div>";
     }
     // streaks
-    const mine = rows.find((r) => r.user_id === me) || { study_days: [] }, my = streakOf(mine.study_days), today = (mine.study_days || []).includes(iso(new Date()));
+    const mine = rows.find((r) => r.user_id === me) || { study_days: [] }, my = streakOf(mine.study_days, F.breakWins ? F.breakWins(me, true) : []), today = (mine.study_days || []).includes(iso(new Date()));
     const mySet = new Set(mine.study_days || []);
     const pairs = rows.filter((r) => r.user_id !== me).map((r) => {
-      const both = (r.study_days || []).filter((d) => mySet.has(d)), n = streakOf(both);
+      const both = (r.study_days || []).filter((d) => mySet.has(d)), n = streakOf(both, F.breakWins ? F.breakWins(me).concat(F.breakWins(r.user_id)) : []);
       const theyToday = (r.study_days || []).includes(iso(new Date()));
       const note = n >= 7 ? "On fire! Keep it going" : theyToday && !today ? nameOf(r.user_id) + " studied today, your turn!" : !theyToday && today ? "You studied today. Nudge " + nameOf(r.user_id) + "!" : n ? "Both study today to keep it" : "Start one today";
       return { r, n, note };
