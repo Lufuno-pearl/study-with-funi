@@ -217,8 +217,8 @@
     if (r.best_day && r.best_day_seconds) out.push({ c: "rc-6", k: "Your biggest study day", n: niveShort(r.best_day), t: hours(r.best_day_seconds) + " h of focus in one day. Legend." });
     return out;
   }
-  async function openRecap() {
-    const y = recapYear(); slide = 0;
+  async function openRecap(yy) {
+    const y = +yy || recapYear(); slide = 0;
     $("rcTitle").textContent = "Your " + y + " with Funi";
     $("rcBody").innerHTML = '<p class="hint">Counting up your year…</p>'; $("rcBtns").hidden = true;
     $("recapSheet").showModal();

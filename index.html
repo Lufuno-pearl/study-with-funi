@@ -156,12 +156,14 @@
         <h1 id="dashGreeting">Good morning!</h1>
         <p>Let's make today productive and amazing!</p>
       </div>
+      <button type="button" class="yr-pill" id="yrPill" data-yr-open-sheet aria-label="Your school years" hidden></button>
       <button class="icon-btn" id="installBtn" aria-label="Download the app" hidden><svg viewBox="0 0 24 24"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg></button>
       <button class="icon-btn" data-go="notifs" aria-label="Notifications"><svg viewBox="0 0 24 24"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.9 1.9 0 0 0 3.4 0"/></svg><span class="badge pinkb" id="bellBadge" hidden></span></button>
     </header>
     <section class="bday-party" id="bdayParty" hidden aria-live="polite"></section>
     <div class="bday-friends" id="bdayFriends" hidden></div>
     <section class="card welcome" id="welcomeCard" hidden aria-labelledby="wcTitle"></section>
+    <section class="brk-box" id="yearBox" hidden aria-label="New year"></section>
     <section class="brk-box" id="breakBox" hidden aria-label="Break mode"></section>
     <div class="dash-grid">
       <div class="d-next" id="dashNext"></div>
@@ -566,6 +568,7 @@
       </div>
       <p class="form-error" id="modError" hidden></p>
       <button type="submit" class="btn soft-btn block" style="margin-top:12px">Add module</button>
+      <button type="button" class="btn ghost block" style="margin-top:8px" data-tt-open>📷 Add modules from a photo or text</button>
     </form>
     <button type="button" class="btn primary block big-cta" data-go="plan"><svg viewBox="0 0 24 24"><path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z"/></svg>Generate my timetable</button>
   </section>
@@ -634,6 +637,7 @@
       <button type="button" class="btn primary" id="addExamBtn">Add a test or exam</button>
       <button type="button" class="btn soft-btn" id="shareExamsBtn">Share with partners</button>
     </div>
+    <button type="button" class="btn ghost block" data-tt-open>📷 Add from a photo or text (e.g. your exam timetable)</button>
     <div class="seg" role="tablist" id="examSeg" aria-label="Show">
       <button type="button" role="tab" data-eseg="soon" aria-selected="true">Coming up</button>
       <button type="button" role="tab" data-eseg="done" aria-selected="false">Written ✓</button>
@@ -938,6 +942,12 @@
     <div class="card flat stack">
       <h2>Theme</h2>
       <div class="themes" id="themePicker"></div>
+    </div>
+    <div class="card flat stack" id="yearsCard">
+      <h2>School years 📦</h2>
+      <p class="hint" style="margin:0" id="nyStatus">Finished years are kept as history.</p>
+      <div class="two"><button type="button" class="btn ghost" data-yr-open-sheet>Look back</button><button type="button" class="btn ghost" id="nyStartBtn" data-ny-start>Start next year</button></div>
+      <button type="button" class="link" id="nyUndo" hidden>Undo</button>
     </div>
     <div class="card flat stack" id="breakCard">
       <h2>Break mode 🏖️</h2>
@@ -1524,6 +1534,42 @@
   <div class="btns"><button type="button" class="btn ghost" data-close="mrSheet">Cancel</button><button type="button" class="btn primary" id="mrSave" hidden>Save</button></div>
 </div></dialog>
 
+<dialog id="ttSheet" aria-labelledby="ttTitle"><div class="sheet">
+  <div class="sheet-grip"></div>
+  <h2 id="ttTitle">Add from a photo or text</h2>
+  <div id="ttStart" class="stack">
+    <p class="hint">Your exam timetable, test dates from your course outline, a screenshot from Ulwazi or a WhatsApp message with dates. Funi finds module codes, dates, times and venues. It reads it on your phone, nothing is uploaded.</p>
+    <label class="btn primary block mr-pick" for="ttFile">📷 Choose a photo or file</label>
+    <input id="ttFile" type="file" accept="image/*,.pdf,.docx,.txt,.csv,application/pdf" class="sr-only">
+    <p class="status-line" id="ttStatus" aria-live="polite"></p>
+    <details class="mr-pastebox"><summary>Or paste the text</summary>
+      <textarea id="ttPaste" rows="5" placeholder="e.g.&#10;COMS3005A Exam 7 June 09:00 Great Hall&#10;APPM3017A Test 1 12 March 14:15"></textarea>
+      <button type="button" class="btn ghost block" id="ttPasteGo">Read this text</button>
+    </details>
+  </div>
+  <div id="ttReview" class="stack" hidden>
+    <p class="hint" id="ttFound"></p>
+    <div id="ttList" class="stack"></div>
+    <button type="button" class="link" id="ttAgain">Try another photo or file</button>
+  </div>
+  <p class="form-error" id="ttError" hidden></p>
+  <div class="btns"><button type="button" class="btn ghost" data-close="ttSheet">Cancel</button><button type="button" class="btn primary" id="ttAdd" hidden>Add</button></div>
+</div></dialog>
+
+<dialog id="nySheet" aria-labelledby="nyTitle"><div class="sheet">
+  <div class="sheet-grip"></div>
+  <h2 id="nyTitle">Start a new year</h2>
+  <div id="nyBody" class="stack"></div>
+  <div class="btns" id="nyBtns" hidden><button type="button" class="btn ghost" id="nyBack" hidden>Back</button><button type="button" class="btn ghost" data-close="nySheet">Cancel</button><button type="button" class="btn primary" id="nyNext">Next</button></div>
+</div></dialog>
+
+<dialog id="yrSheet" aria-labelledby="yrTitle"><div class="sheet">
+  <div class="sheet-grip"></div>
+  <h2 id="yrTitle">Your years</h2>
+  <div id="yrBody" class="stack"></div>
+  <div class="btns"><button type="button" class="btn ghost" data-close="yrSheet">Close</button></div>
+</div></dialog>
+
 <dialog id="brkSheet" aria-labelledby="brkTitle"><form class="sheet" id="brkForm" novalidate>
   <div class="sheet-grip"></div>
   <h2 id="brkTitle">Turn on Break mode</h2>
@@ -1638,12 +1684,14 @@
 <script src="/js/dash.js"></script>
 <script src="/js/marksbook.js"></script>
 <script src="/js/marksread.js"></script>
+<script src="/js/ttread.js"></script>
 <script src="/js/privacy.js"></script>
 <script src="/js/report.js"></script>
 <script src="/js/welcome.js"></script>
 <script src="/js/sound.js"></script>
 <script src="/js/birthdays.js"></script>
 <script src="/js/breakmode.js"></script>
+<script src="/js/newyear.js"></script>
 <script src="/js/stats.js"></script>
 <script src="/js/boot.js"></script>
 </body>

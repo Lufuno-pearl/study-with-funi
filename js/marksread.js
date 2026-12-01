@@ -115,7 +115,8 @@
     return { rows: out, rules, outlineDoc, marksDoc };
   }
   F.parseMarks = parse;
-  if (typeof module !== "undefined") module.exports = { parse, norm };
+  F.marksKindOf = kindOf;
+  if (typeof module !== "undefined") module.exports = { parse, norm, kindOf };
   if (!F.$) return; // tests in node stop here
 
   /* =====================================================================
@@ -192,6 +193,7 @@
   }
   $("mrFile").addEventListener("change", () => { const f = $("mrFile").files[0]; if (f) run((p) => readFile(f, p)); });
   $("mrPasteGo").onclick = () => { const t = $("mrPaste").value; if (!t.trim()) return F.showError("mrError", "Paste the text first."); run(async () => t); };
+  F.readAnyFile = readFile; // the timetable reader uses it too
   F.marksReadFile = (f) => run((p) => readFile(f, p)); // for tests and drag-and-drop
 
   // match what was found with what's already in the marks book

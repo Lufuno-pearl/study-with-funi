@@ -53,7 +53,8 @@
   };
   let examSeg = "soon";
   function renderExams() {
-    const done = S.items.filter(written).concat(S.pastItems.filter((x) => !S.items.some((i) => i.id === x.id))).sort((a, b) => (b.due_date + (b.start_time || "")).localeCompare(a.due_date + (a.start_time || "")));
+    const fromY = S.profile && S.profile.study_year ? S.profile.study_year + "-01-01" : "0000"; // older years are in history
+    const done = S.items.filter(written).concat(S.pastItems.filter((x) => !S.items.some((i) => i.id === x.id))).filter((x) => x.due_date >= fromY).sort((a, b) => (b.due_date + (b.start_time || "")).localeCompare(a.due_date + (a.start_time || "")));
     document.querySelectorAll("#examSeg [data-eseg]").forEach((b) => b.setAttribute("aria-selected", String(b.dataset.eseg === examSeg)));
     const tab = document.querySelector('#examSeg [data-eseg="done"]'); if (tab) tab.textContent = "Written ✓" + (done.length ? " (" + done.length + ")" : "");
     if (examSeg === "done") {
@@ -254,8 +255,13 @@
   async function loadModules() {
     S.modules = F.read(key("mods"), []);
     const { data, error } = await F.sb.from("modules").select("*").order("priority", { ascending: true, nullsFirst: false }).order("created_at");
-    if (!error) { S.modules = data || []; F.store(key("mods"), S.modules); }
+    if (!error) {
+      // school years (funi-v22-setup.sql): modules from years you've finished are history, not this year's
+      if (data && data.length) F.hasYears = "year" in data[0];
+      S.oldModules = (data || []).filter((m) => m.archived); S.modules = (data || []).filter((m) => !m.archived); F.store(key("mods"), S.modules);
+    }
   }
+  F.loadModules = loadModules;
   async function syncMatchModules() {
     if (!F.sb || !F.me) return;
     const codes = [...new Set(S.modules.map((m) => m.code.trim().toUpperCase()))];
@@ -378,12 +384,41 @@
     F.store(key("mods"), S.modules);
     await Promise.all(S.modules.map((m) => F.sb.from("modules").update({ priority: m.priority }).eq("id", m.id)));
   }
-  async function addModule(code, name, quiet) {
+  async function addModule(code, name, quiet, semester) {
     const row = { code: code.trim().toUpperCase(), name: (name || "").trim() || null, priority: S.modules.length + 1, confidence: 3 };
-    const { data, error } = await F.sb.from("modules").insert(row).select().single();
+    const yr = F.activeYear ? F.activeYear() : new Date().getFullYear();
+    // a module from a year you finished: bring it back to this year (its old marks stay in history)
+    const old = (S.oldModules || []).find((m) => sameCode(m.code, row.code));
+    if (old) {
+      const patch = { archived: false, year: yr, class_mark: null, final_mark: null, priority: row.priority };
+      if (row.name) patch.name = row.name; if (semester) patch.semester = semester;
+      const { error } = await F.sb.from("modules").update(patch).eq("id", old.id);
+      if (error) { if (!quiet) F.showError("modError", "Couldn't add: " + error.message); return false; }
+      Object.assign(old, patch); S.oldModules = S.oldModules.filter((m) => m !== old); S.modules.push(old); F.store(key("mods"), S.modules); syncMatchModules(); return true;
+    }
+    let { data, error } = await F.sb.from("modules").insert(F.hasYears !== false ? Object.assign({ year: yr, semester: semester || null }, row) : row).select().single();
+    if (error && /year|semester|schema cache|column/i.test(error.message)) { F.hasYears = false; ({ data, error } = await F.sb.from("modules").insert(row).select().single()); }
     if (error) { if (!quiet) F.showError("modError", "Couldn't add: " + error.message); return false; }
     S.modules.push(data); F.store(key("mods"), S.modules); syncMatchModules(); return true;
   }
+  F.addModuleRow = addModule;
+  // from "Add from a photo or text" (ttread.js)
+  F.addFromTimetable = async (mods, items) => {
+    let nm = 0, ni = 0;
+    for (const m of mods) if (!S.modules.some((x) => sameCode(x.code, m.code)) && await addModule(m.code, m.name || "", true, m.semester)) nm++;
+    if (items.length) {
+      const rows = items.map((x) => ({ module: x.module, kind: x.kind, due_date: x.due_date, start_time: x.start_time, end_time: x.end_time, venue: x.venue }));
+      let { data, error } = await F.sb.from("assessments").insert(rows).select();
+      if (error && /end_time|schema cache/i.test(error.message)) ({ data, error } = await F.sb.from("assessments").insert(rows.map((r) => { const c = Object.assign({}, r); delete c.end_time; return c; })).select());
+      if (error) return { error: error.message };
+      const today = F.todayISO();
+      (data || []).forEach((x) => { if (x.due_date >= today) S.items.push(x); else S.pastItems.push(x); }); ni = (data || []).length;
+      F.store(key("items"), S.items);
+      await addMissingModules();
+    }
+    renderPriorities(); F.emit("data");
+    return { mods: nm, items: ni };
+  };
   $("modForm").addEventListener("submit", async (e) => {
     e.preventDefault();
     const code = $("modCode").value.trim();

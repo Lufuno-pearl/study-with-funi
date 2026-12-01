@@ -1720,3 +1720,42 @@ body.drag-files .mod-tile { outline: 2px dashed var(--line); outline-offset: 2px
 .mr-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 8px; }
 .mr-grid label { display: grid; gap: 3px; font-size: 12px; font-weight: 800; color: var(--muted); }
 .mr-grid input, .mr-grid select { min-width: 0; width: 100%; }
+
+/* ---------- School years ---------- */
+.yr-pill { border: 1px solid var(--line); background: var(--accent-soft); color: var(--accent-soft-ink); font-weight: 800; font-size: 13px; border-radius: 999px; padding: 6px 12px; cursor: pointer; white-space: nowrap; flex-shrink: 0; min-height: 36px; }
+.ny-card { display: flex; gap: 12px; align-items: flex-start; background: #F1DFBF; color: #5A3E0E; border: 0; }
+.ny-card .grow { display: grid; gap: 4px; }
+.ny-card .grow > span { font-size: 14px; font-weight: 700; }
+.ny-box { font-size: 30px; }
+.ny-steps { display: flex; gap: 6px; }
+.ny-steps i { flex: 1; height: 6px; border-radius: 3px; background: var(--line); }
+.ny-steps i.on { background: var(--accent); }
+.ny-h { margin: 4px 0 0; font-size: 18px; }
+.ny-stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.ny-stats > div { background: var(--accent-soft); border-radius: var(--r-sm, 12px); padding: 10px 6px; text-align: center; display: grid; }
+.ny-stats b { font-family: var(--display); font-size: 22px; color: var(--accent-soft-ink); }
+.ny-stats span { font-size: 12px; font-weight: 800; color: var(--muted); }
+.ny-mod { border: 1px solid var(--line); border-radius: var(--r-md); padding: 10px 12px; display: grid; gap: 8px; }
+.ny-add { display: flex; gap: 8px; flex-wrap: wrap; }
+.ny-add input { flex: 1 1 140px; min-width: 0; }
+.ny-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.ny-chip { display: inline-flex; align-items: center; gap: 6px; font-weight: 800; font-size: 14px; padding: 6px 10px; border-radius: 12px; background: var(--accent-soft); color: var(--accent-soft-ink); }
+.ny-chip.old { background: #F1DFBF; color: #5A3E0E; }
+.ny-chip button { border: 0; background: none; color: inherit; font-size: 18px; cursor: pointer; padding: 0 2px; }
+.ny-years { flex-wrap: wrap; }
+.ny-sem { margin: 0 0 4px; font-weight: 800; font-size: 13px; color: var(--muted); }
+.ny-hrow { display: flex; gap: 10px; align-items: center; width: 100%; padding: 10px 0; border: 0; border-top: 1px solid var(--line); background: none; text-align: left; font: inherit; color: inherit; cursor: pointer; }
+.ny-hrow:first-of-type { border-top: 0; }
+.ny-hrow .grow { display: grid; }
+.ny-hrow .grow span { font-size: 13px; color: var(--muted); }
+.ny-fin { font-family: var(--display); font-weight: 700; font-size: 20px; white-space: nowrap; }
+.ny-ex { display: flex; justify-content: space-between; gap: 10px; padding: 7px 0; border-top: 1px solid var(--line); }
+.ny-ex:first-child { border-top: 0; }
+.ny-code { font-family: var(--display); font-size: 20px; }
+.ny-finbox { display: flex; align-items: center; gap: 6px; font-weight: 800; font-size: 13px; color: var(--muted); }
+.ny-finbox input { width: 76px; }
+.ny-recap { display: flex; gap: 12px; align-items: center; text-align: left; font: inherit; color: inherit; cursor: pointer; font-size: 15px; }
+.ny-recap .grow { display: grid; }
+.ny-ro { text-align: center; }
+.mr-row.dup { opacity: .65; }
+.ttl h3, #ttList h3 { margin: 6px 0 0; font-size: 16px; }

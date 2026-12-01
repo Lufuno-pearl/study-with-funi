@@ -51,7 +51,10 @@
     mod = current(); const me = ++job;
     if (!mod) { $("mbBox").innerHTML = '<div class="empty"><b>Add a module first</b><span>Your marks book is kept per module.</span><button type="button" class="btn primary small" data-go="priorities">Add modules</button></div>'; return; }
     $("mbBox").innerHTML = '<p class="status-line">Loading your marks…</p>';
-    const { data, error } = await F.sb.from("grade_items").select("*").eq("module_code", mod.code).order("position").order("created_at");
+    // a module you're doing again has a fresh marks book each year (funi-v22-setup.sql)
+    let q = F.sb.from("grade_items").select("*").eq("module_code", mod.code);
+    if (F.hasYears) q = q.or("year.eq." + yearOf(mod) + ",year.is.null");
+    const { data, error } = await q.order("position").order("created_at");
     if (me !== job) return;
     missing = !!error;
     if (error) { $("mbBox").innerHTML = '<div class="empty"><b>One setup step first</b><span>' + esc(/grade_items|schema cache|relation/i.test(error.message) ? "Run funi-v19-setup.sql in Supabase to switch on your marks book." : error.message) + "</span></div>"; $("mQuick").open = true; return; }
@@ -122,8 +125,9 @@
     if (e.target.closest("[data-mb-template]")) return template();
     if (e.target.closest("[data-mb-rules]")) return rules();
   });
+  const yearOf = (m) => +(m && m.year) || (F.activeYear ? F.activeYear() : new Date().getFullYear());
   async function insert(rows) {
-    const { data, error } = await F.sb.from("grade_items").insert(rows.map((r) => Object.assign({ user_id: F.me.id, module_code: mod.code }, r))).select();
+    const { data, error } = await F.sb.from("grade_items").insert(rows.map((r) => Object.assign({ user_id: F.me.id, module_code: mod.code }, F.hasYears ? { year: yearOf(mod) } : {}, r))).select();
     if (error) { F.toast("Couldn't save: " + error.message, { long: true }); return null; }
     return data || [];
   }
