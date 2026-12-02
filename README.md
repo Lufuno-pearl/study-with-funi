@@ -2,7 +2,7 @@
 
 **A free study app for university students. It plans your week with a model of how you forget, so you remember the most on test day.**
 
-Live: **[study-with-funi.vercel.app](https://study-with-funi.vercel.app)** · Built by **Lufuno Pearl Moyo**, BSc Mathematics, Applied Mathematics and Computer Science at Wits.
+Live: **[study-with-funi.vercel.app](https://study-with-funi.vercel.app)** · Built by **Lufuno Pearl Moyo**, BSc Computational Sciences and Applied Mathematics at Wits.
 
 <a href="https://study-with-funi.vercel.app/docs/funi-demo.mp4"><img src="docs/funi-demo-poster.jpg" width="260" alt="Play the 60-second demo video"></a><br>
 ▶ **[Watch the 60-second demo](https://study-with-funi.vercel.app/docs/funi-demo.mp4)**
