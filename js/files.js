@@ -39,11 +39,18 @@
     if (days < 7) return d.toLocaleDateString(undefined, { weekday: "short" });
     return d.toLocaleDateString(undefined, { day: "numeric", month: "short" });
   }
-  function modName(code) { const m = (F.orderedModules ? F.orderedModules() : []).find((x) => sameCode(x.code, code)); return m && m.name ? m.name : ""; }
-  function moduleCodes() {
+  function modName(code) { const m = (F.orderedModules ? F.orderedModules() : []).find((x) => sameCode(x.code, code)) || (S.oldModules || []).find((x) => sameCode(x.code, code)); return m && m.name ? m.name : ""; }
+  // folders of modules from years you've finished (they're in a separate "From 2026" row)
+  const oldCodeYear = (c) => { const m = (S.oldModules || []).find((x) => sameCode(x.code, c)); return m ? +m.year || null : null; };
+  function moduleCodes(withOld) {
     const codes = (F.orderedModules ? F.orderedModules() : []).map((m) => m.code.trim().toUpperCase());
-    S.files.forEach((f) => { const c = f.module_code.trim().toUpperCase(); if (!codes.includes(c)) codes.push(c); });
+    S.files.forEach((f) => { const c = f.module_code.trim().toUpperCase(); if (!codes.includes(c) && (withOld || !oldCodeYear(c))) codes.push(c); });
     return codes;
+  }
+  function oldCodes() {
+    const cur = (F.orderedModules ? F.orderedModules() : []).map((m) => m.code.trim().toUpperCase()), out = [];
+    S.files.forEach((f) => { const c = f.module_code.trim().toUpperCase(); if (!cur.includes(c) && oldCodeYear(c) && !out.includes(c)) out.push(c); });
+    return out.sort((a, b) => oldCodeYear(b) - oldCodeYear(a) || a.localeCompare(b));
   }
   /* ---------- Offline copies: files are kept on this phone so they open with no internet ---------- */
   const offKey = () => "funi.offFiles." + (F.me ? F.me.id : "");
@@ -153,11 +160,16 @@
     const codes = moduleCodes();
     if (missing) $("modTiles").innerHTML = '<div class="empty" style="grid-column:1/-1"><b>Files aren\'t switched on yet</b><span>Run funi-v5-setup.sql in Supabase, then come back.</span></div>';
     else if (!codes.length) $("modTiles").innerHTML = '<div class="empty" style="grid-column:1/-1"><b>Add your modules first</b><span>Each module gets its own space for notes, past papers and photos.</span><button type="button" class="btn primary small" data-go="priorities">Add modules</button></div>';
-    else $("modTiles").innerHTML = codes.map((c) => {
-      const n = S.files.filter((f) => sameCode(f.module_code, c)).length, nm = modName(c);
-      return '<button type="button" class="mod-tile ' + (F.colorOf ? F.colorOf(c) : "c-lav") + '" data-mod="' + esc(c) + '"><span class="fi">' + ICON.folder + "</span><b>" + esc(c) + "</b>" +
-        (nm ? '<span class="nm">' + esc(nm) + "</span>" : "") + '<span class="ct">' + (n ? n + " file" + (n === 1 ? "" : "s") : "No files yet") + "</span></button>";
-    }).join("");
+    else {
+      const tile = (c, old) => {
+        const n = S.files.filter((f) => sameCode(f.module_code, c)).length, nm = modName(c);
+        return '<button type="button" class="mod-tile ' + (old ? "old " : "") + (F.colorOf ? F.colorOf(c) : "c-lav") + '" data-mod="' + esc(c) + '"><span class="fi">' + ICON.folder + "</span><b>" + esc(c) + "</b>" +
+          (nm ? '<span class="nm">' + esc(nm) + "</span>" : "") + '<span class="ct">' + (n ? n + " file" + (n === 1 ? "" : "s") : "No files yet") + "</span></button>";
+      };
+      const olds = oldCodes(); let lastY = null;
+      $("modTiles").innerHTML = codes.map((c) => tile(c)).join("") +
+        olds.map((c) => { const y = oldCodeYear(c), head = y !== lastY ? '<p class="files-old-h">📦 From ' + y + "</p>" : ""; lastY = y; return head + tile(c, true); }).join("");
+    }
     const recent = S.files.filter((f) => f.opened_at).sort((a, b) => b.opened_at.localeCompare(a.opened_at)).slice(0, 3);
     $("recentCard").hidden = !recent.length;
     offStatus();

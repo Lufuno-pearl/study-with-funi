@@ -6,6 +6,10 @@
   F.on("login", async () => {
     F.renderDash();
     await Promise.all([F.loadStudy(), F.loadSocial()]);
+    // school years: only this year's modules, tests and tasks (older years are history)
+    if (F.applyYear) { try { await F.applyYear(); } catch (e) {} }
+    if (F.addMissingModules) await F.addMissingModules();
+    F.emit("data");
     F.renderDash();
     // phone notifications: re-register this phone if notifications are already allowed
     if (F.canNotify() && Notification.permission === "granted") F.subscribePush();

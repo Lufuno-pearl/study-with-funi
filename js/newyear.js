@@ -16,6 +16,29 @@
     const ys = (S.modules || []).map((m) => +m.year).filter(Boolean);
     return ys.length ? Math.max(...ys) : calYear();
   };
+  // things dated before the year you're in belong to an older year
+  F.yearStart = () => { const p = S.profile || {}; return p.study_year ? p.study_year + "-01-01" : "0000"; };
+  F.isOldYear = (m) => { const p = S.profile || {}; return !!(p.study_year && m.year && +m.year < +p.study_year); };
+  // once your profile has loaded: hide older years' modules, tests and tasks, and put back any old
+  // module that a leftover test brought back into the new year by mistake
+  F.applyYear = async () => {
+    const p = S.profile || {}; if (!p.study_year || !F.sb) return;
+    const N = +p.study_year, start = N + "-01-01";
+    const keep = (x) => !x.due_date || x.due_date >= start;
+    S.items = (S.items || []).filter(keep); S.pastItems = (S.pastItems || []).filter(keep); S.tasks = (S.tasks || []).filter(keep);
+    const old = S.modules.filter(F.isOldYear); if (old.length) { S.oldModules = (S.oldModules || []).concat(old); S.modules = S.modules.filter((m) => !F.isOldYear(m)); }
+    const fixKey = "funi.yrFix." + (F.me ? F.me.id : "") + "." + N;
+    if (read(fixKey, "") === "1") return;
+    const { data, error: e1 } = await F.sb.from("module_years").select("code,carried").eq("year", N - 1);
+    if (e1) return;
+    const packed = (data || []).filter((r) => !r.carried).map((r) => r.code);
+    const strays = S.modules.filter((m) => packed.some((c) => F.sameCode(c, m.code)) && !S.items.some((x) => F.sameCode(x.module, m.code)) && !(S.tasks || []).some((t) => t.module && F.sameCode(t.module, m.code)));
+    for (const m of strays) {
+      const { error } = await F.sb.from("modules").update({ archived: true, year: N - 1 }).eq("id", m.id);
+      if (!error) { m.archived = true; m.year = N - 1; S.modules = S.modules.filter((x) => x !== m); S.oldModules = (S.oldModules || []).concat(m); }
+    }
+    write(fixKey, "1");
+  };
   const setupMsg = "School years need one setup step: run funi-v22-setup.sql in Supabase.";
   const isMissing = (err) => !!err && /module_years|study_year|year|archived|schema cache|column|relation/i.test(err.message || "");
 
@@ -134,6 +157,8 @@
     const pp = { study_year: N, study_year_at: new Date().toISOString() };
     chk(await F.sb.from("study_profiles").update(pp).eq("id", F.me.id)); Object.assign(S.profile || (S.profile = {}), pp);
     S.oldModules = (S.oldModules || []).concat(mods.filter((m) => m.archived)); S.modules = mods.filter((m) => !m.archived);
+    const keep = (x) => !x.due_date || x.due_date >= N + "-01-01";
+    S.items = (S.items || []).filter(keep); S.pastItems = (S.pastItems || []).filter(keep); S.tasks = (S.tasks || []).filter(keep);
     // 5. the new modules, tests and exams
     for (const m of wz.add) await F.addModuleRow(m.code, m.name || "", true, m.semester);
     if (wz.items.length) await F.addFromTimetable([], wz.items);

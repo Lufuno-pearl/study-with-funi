@@ -1759,3 +1759,7 @@ body.drag-files .mod-tile { outline: 2px dashed var(--line); outline-offset: 2px
 .ny-ro { text-align: center; }
 .mr-row.dup { opacity: .65; }
 .ttl h3, #ttList h3 { margin: 6px 0 0; font-size: 16px; }
+
+/* Files: folders from years you've finished */
+.files-old-h { grid-column: 1 / -1; margin: 10px 0 0; font-weight: 800; font-size: 13px; color: var(--muted); }
+.mod-tile.old { opacity: .75; }

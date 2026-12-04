@@ -34,12 +34,16 @@
     const { data, error } = await F.sb.from("assessments").select("*").gte("due_date", F.todayISO()).order("due_date");
     if (error) { F.status("homeStatus", "Showing your saved copy. Couldn't reach Funi's server."); return; }
     F.status("homeStatus", "");
-    S.items = data || []; F.store(key("items"), S.items);
+    S.items = thisYear(data || []); F.store(key("items"), S.items);
     // tests already written (the last year), for the Written list
     const yearAgo = new Date(Date.now() - 365 * 864e5).toISOString().slice(0, 10);
     const past = await F.sb.from("assessments").select("*").gte("due_date", yearAgo).lt("due_date", F.todayISO()).order("due_date", { ascending: false });
-    if (!past.error) { S.pastItems = past.data || []; F.store(key("pastItems"), S.pastItems); }
+    if (!past.error) { S.pastItems = thisYear(past.data || []); F.store(key("pastItems"), S.pastItems); }
   }
+  // after you start a new school year, last year's tests and tasks stay in that year's history
+  const yStart = () => (F.yearStart ? F.yearStart() : "0000");
+  const thisYear = (rows) => rows.filter((x) => !x.due_date || x.due_date >= yStart());
+  F.thisYearOnly = thisYear;
   S.pastItems = [];
   const timeRange = (x) => (x.start_time ? F.niceTime(x.start_time) + (x.end_time ? "–" + F.niceTime(x.end_time) : "") : "");
   F.examRow = (x, withDelete) => {
@@ -258,7 +262,8 @@
     if (!error) {
       // school years (funi-v22-setup.sql): modules from years you've finished are history, not this year's
       if (data && data.length) F.hasYears = "year" in data[0];
-      S.oldModules = (data || []).filter((m) => m.archived); S.modules = (data || []).filter((m) => !m.archived); F.store(key("mods"), S.modules);
+      const old = (m) => m.archived || (F.isOldYear && F.isOldYear(m));
+      S.oldModules = (data || []).filter(old); S.modules = (data || []).filter((m) => !old(m)); F.store(key("mods"), S.modules);
     }
   }
   F.loadModules = loadModules;
@@ -427,10 +432,14 @@
     F.showError("modError", "");
     if (await addModule(code, $("modName").value)) { $("modForm").reset(); renderPriorities(); F.emit("data"); F.toast(code.toUpperCase() + " added. Tap “Add my marks” to see what you need."); }
   });
+  // a test for a module that isn't in your list adds the module, but only tests from this school year
+  // (so last year's modules never sneak back into the new year)
   async function addMissingModules() {
-    const missing = [...new Set(S.items.map((x) => x.module.trim().toUpperCase()))].filter((c) => c && !S.modules.some((m) => sameCode(m.code, c)));
+    if (F.me && !S.profile) return; // wait until we know which year you're in (boot runs this again)
+    const missing = [...new Set(thisYear(S.items).filter((x) => x.due_date >= yStart()).map((x) => x.module.trim().toUpperCase()))].filter((c) => c && !S.modules.some((m) => sameCode(m.code, c)));
     for (const c of missing) await addModule(c, "", true);
   }
+  F.addMissingModules = addMissingModules;
 
   /* =====================================================================
      WHAT DO I NEED? (standalone)
@@ -1060,7 +1069,7 @@
     const from = new Date(Date.now() - 36 * 864e5).toISOString();
     const { data, error } = await F.sb.from("study_sessions").select("id,started_at,ended_at,focus_seconds,module_code,activity,is_active").eq("user_id", F.me.id).gte("started_at", from).order("started_at", { ascending: false }).limit(300);
     if (error) return;
-    hist = (data || []).filter((r) => r.started_at).sort((a, b) => b.started_at.localeCompare(a.started_at)); drawHistory();
+    hist = (data || []).filter((r) => r.started_at && r.started_at.slice(0, 10) >= yStart()).sort((a, b) => b.started_at.localeCompare(a.started_at)); drawHistory();
   }
   F.loadStudyHistory = loadHistory;
   // compact: pick a range, see one bar per day, tap a day to see its rounds
@@ -1172,7 +1181,7 @@
     const first = new Date(); first.setDate(1);
     const { data, error } = await F.sb.from("tasks").select("*").or("due_date.gte." + F.isoOf(first) + ",done.eq.false").order("due_date").order("due_time", { nullsFirst: false });
     if (error) { S.tasksMissing = /tasks/.test(error.message); return; }
-    S.tasks = data || []; F.store(key("tasks"), S.tasks);
+    S.tasks = thisYear(data || []); F.store(key("tasks"), S.tasks);
     await rollRepeats();
   }
   const taskDate = (i) => { const d = new Date(); d.setHours(0, 0, 0, 0); d.setDate(d.getDate() + i); return d; };
